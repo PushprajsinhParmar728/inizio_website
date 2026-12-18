@@ -5,16 +5,19 @@ export async function POST(req) {
     const data = await req.json();
 
     const transporter = nodemailer.createTransport({
-      service: "gmail",
+      host: process.env.SMTP_HOST || "smtp.hostinger.com",
+      port: Number(process.env.SMTP_PORT || 465),
+      secure: process.env.SMTP_SECURE !== "false", // true for 465 (SSL), false for 587 (TLS)
       auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS,
+        user: process.env.EMAIL_USER, // full mailbox address: info@iniziooverseas.com
+        pass: process.env.EMAIL_PASS, // mailbox password
       },
     });
 
     await transporter.sendMail({
       from: `"Inizio Overseas Website" <${process.env.EMAIL_USER}>`,
-      to: "info@iniziooverseas.com",
+      to: process.env.EMAIL_TO || "info@iniziooverseas.com",
+      replyTo: data.email,
       subject: `New Inquiry from ${data.name} — ${data.company}`,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; border: 1px solid #e0e0e0; border-radius: 10px; overflow: hidden;">
